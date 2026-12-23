@@ -12,7 +12,10 @@
 #
 # The workload mirrors the shapes sdbuildR's generated scripts actually produce (see
 # R/scripts.R in the sdbuildR repo): an in-place f!(du, u, p, t) with a NamedTuple
-# parameter, solved with adaptive = false and explicit dt/saveat/tstops.
+# parameter, solved with explicit dt/saveat/tstops. sdbuildR solves fixed-step methods
+# with adaptive = false and, since sdbuildR 2.2.3.9000, adaptive methods with
+# dtmax = dt, reltol = 1e-6, abstol = 1e-6. The workload uses adaptive = false
+# throughout: the first adaptive solve in a session measured the same either way.
 #
 # Precompilation is per-signature: a solver left out of the workload still pays its full
 # JIT cost on first use, so every algorithm reachable from sdbuildR's sim_methods() is
