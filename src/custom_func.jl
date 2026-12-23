@@ -620,7 +620,8 @@ Return the minimum value, R-style.
 When called with a single scalar, returns it unchanged. When called with a
 single collection (vector, tuple, range, array, or any iterable), returns the
 scalar minimum of all elements (equivalent to Julia's `minimum`). When called
-with multiple scalar arguments, delegates to `Base.min`.
+with several arguments, returns the minimum over all of them, collections
+included, as R's `min(c(1, 5), 3)` does.
 
 Avoids type piracy on `Base.min` while matching R's `min()` behaviour.
 
@@ -632,13 +633,16 @@ julia> r_min((0.0, 182.5))
 0.0
 julia> r_min(3.0, 1.0, 2.0)
 1.0
+julia> r_min([3.0, 5.0], 4.0)
+3.0
 julia> r_min(5.0)
 5.0
 ```
 """
 r_min(x::Number)         = x
 r_min(c)                 = minimum(c)
-r_min(args...)           = Base.min(args...)
+r_min(a::Number, b::Number) = Base.min(a, b)
+r_min(args...)           = minimum(r_min, args)
 
 """
     r_max(x::Number)
@@ -650,7 +654,8 @@ Return the maximum value, R-style.
 When called with a single scalar, returns it unchanged. When called with a
 single collection (vector, tuple, range, array, or any iterable), returns the
 scalar maximum of all elements (equivalent to Julia's `maximum`). When called
-with multiple scalar arguments, delegates to `Base.max`.
+with several arguments, returns the maximum over all of them, collections
+included, as R's `max(c(1, 5), 3)` does.
 
 Avoids type piracy on `Base.max` while matching R's `max()` behaviour.
 
@@ -662,13 +667,16 @@ julia> r_max((0.0, 182.5))
 182.5
 julia> r_max(3.0, 1.0, 2.0)
 3.0
+julia> r_max([3.0, 5.0], 4.0)
+5.0
 julia> r_max(5.0)
 5.0
 ```
 """
 r_max(x::Number)         = x
 r_max(c)                 = maximum(c)
-r_max(args...)           = Base.max(args...)
+r_max(a::Number, b::Number) = Base.max(a, b)
+r_max(args...)           = maximum(r_max, args)
 
 """
     r_diff(x, lag = 1, differences = 1)

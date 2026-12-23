@@ -1,12 +1,23 @@
+"""
+    SystemDynamicsBuildR
+
+The Julia side of the R package sdbuildR: the functions that the Julia
+translation of model equations calls, and the engine that runs the models R sends
+(`run_simulation()` and `run_ensemble()` in run.jl). Not intended for standalone
+use.
+"""
 module SystemDynamicsBuildR
 
-include("custom_func.jl")
-include("clean.jl")
-include("ensemble.jl")
+# The translated equations name these modules (e.g. Distributions.Normal). Models
+# are evaluated in modules that bind them (see model_module()).
+import Distributions, LinearAlgebra, Random, SpecialFunctions, Statistics, StatsBase
+import Logging
 
+include("custom_func.jl")
 using .custom_func
-using .clean
-using .ensemble
+
+include("r_functions.jl")
+include("run.jl")
 
 export itp, make_ramp, make_step, make_pulse, make_seasonal
 export round_IM, logit, expit, logistic, hill, ricker, r_min, r_max, r_diff
@@ -16,13 +27,11 @@ export r_rowsums, r_colsums, r_rowmeans, r_colmeans, r_cummax, r_cummin, r_rep
 export nonnegative, rbool, rdist, with_rng
 export indexof, contains_IM, round_
 export is_function_or_interp, ⊕, ⊘
-export clean_df, clean_constants, clean_init, saveat_func
-export generate_param_combinations
-export ensemble_to_df, ensemble_to_df_threaded
-export ensemble_summ, ensemble_summ_threaded
-export transform_intermediaries
+export r_nan, r_sqrt, r_log, r_log2, r_log10, r_log1p, r_asin, r_acos, r_acosh, r_atanh, r_pow
+export r_gamma, r_lgamma, r_beta, r_lbeta, r_factorial, r_lfactorial, r_isint, r_choose
+export r_na_lookup
 
-# Must come last: the workload calls the exported functions above.
+# Must come last: the workload runs the code above.
 include("precompile.jl")
 
 end
