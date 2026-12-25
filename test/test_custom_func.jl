@@ -233,6 +233,23 @@ using SystemDynamicsBuildR.custom_func
             @test_throws ArgumentError make_pulse(times, 5.0, 1.0, -1.0)
         end
 
+        # sdbuildR passes the start and end time as a tuple
+        @testset "signals outside of the simulated time, times::$(typeof(times))" for times in
+                ((0.0, 10.0), [0.0, 10.0], [0.0, 5.0, 10.0], 0.0:0.1:10.0)
+            late = [make_step(times, 15.0, 3.0), make_ramp(times, 15.0, 20.0, 3.0),
+                make_pulse(times, 15.0, 3.0, 1.0), make_pulse(times, 15.0, 3.0, 1.0, 2.0)]
+            @test all(f(t) == 0.0 for f in late, t in 0.0:0.5:10.0)
+
+            early = [make_step(times, -5.0, 3.0), make_ramp(times, -5.0, -1.0, 3.0)]
+            @test all(f(t) == 3.0 for f in early, t in 0.0:0.5:10.0)
+            @test all(make_pulse(times, -5.0, 3.0, 1.0)(t) == 0.0 for t in 0.0:0.5:10.0)
+
+            # Starting at the last time is still inside
+            @test make_step(times, 10.0, 3.0).([9.9, 10.0]) == [0.0, 3.0]
+            @test make_pulse(times, 10.0, 3.0, 1.0).([9.9, 10.0]) == [0.0, 3.0]
+            @test make_ramp(times, 10.0, 12.0, 3.0).([9.9, 10.0]) == [0.0, 0.0]
+        end
+
         @testset "seasonal - basic wave" begin
             # Signature mirrors R seasonal(times, period, shift); the converter
             # emits make_seasonal(times, period, shift) where times is the
