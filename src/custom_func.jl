@@ -216,6 +216,15 @@ end
 # ============================================================================
 
 """
+    constant_signal(times, value)
+
+Signal with the same `value` at all times, for a signal that starts after or ends
+before the simulated time. `times` can be a tuple, a vector, or a range.
+"""
+constant_signal(times, value) = itp([first(times), last(times)], [value, value],
+    method="constant", extrapolation="nearest")
+
+"""
     make_ramp(times, start, finish, height=1.0)
 
 Create a ramp signal that linearly increases from 0 to `height` between `start` and `finish` times.
@@ -243,11 +252,9 @@ function make_ramp(times, start, finish, height=1.0)
     @assert start < finish "The finish time of the ramp cannot be before the start time. To specify a decreasing ramp, set the height to a negative value."
 
     if start > last(times)
-        func = itp(times, [0.0; 0.0], method="constant", extrapolation="nearest")
-        return func
+        return constant_signal(times, 0.0)
     elseif finish < first(times)
-        func = itp(times, [height; height], method="constant", extrapolation="nearest")
-        return func
+        return constant_signal(times, height)
     end
 
     x = [start, finish]
@@ -286,8 +293,7 @@ julia> s(5.1)  # After step
 """
 function make_step(times, start, height=1.0)
     if start > last(times)
-        func = itp(times, [0.0; 0.0], method="constant", extrapolation="nearest")
-        return func
+        return constant_signal(times, 0.0)
     end
 
     x = [start, last(times)]
@@ -332,8 +338,7 @@ function make_pulse(times, start, height=1.0, width=1.0, repeat_interval=nothing
     end
 
     if start > last(times)
-        func = itp(times, [0.0; 0.0], method="constant", extrapolation="nearest")
-        return func
+        return constant_signal(times, 0.0)
     end
 
     last_time = last(times)
