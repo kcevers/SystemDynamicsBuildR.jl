@@ -1,6 +1,6 @@
 name = "SystemDynamicsBuildR"
 uuid = "5e1e22a7-6071-4b0e-93ea-a7ee2645ccdf"
-version = "0.5.1"
+version = "0.6.0"
 authors = ["Kyra Evers <kyra.c.evers@gmail.com>"]
 
 [deps]
@@ -17,7 +17,15 @@ SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 
+[weakdeps]
+BifurcationKit = "0f109fa4-8a5d-4b75-95aa-f515264e7665"
+REPL = "3fa0cd96-eef1-5676-8a61-b3b8758bbffb"
+
+[extensions]
+BifurcationsExt = ["BifurcationKit", "REPL"]
+
 [compat]
+BifurcationKit = "=0.9.1"
 Distributions = "0.23, 0.24, 0.25"
 LinearAlgebra = "1"
 Logging = "1"
@@ -25,6 +33,7 @@ OrdinaryDiffEqLowOrderRK = "2"
 OrdinaryDiffEqTsit5 = "2"
 OrdinaryDiffEqVerner = "2"
 PrecompileTools = "1"
+REPL = "1"
 Random = "1.10, 1.11"
 SciMLBase = "3"
 SpecialFunctions = "2"
@@ -34,7 +43,9 @@ Test = "1.10, 1.11, 1.12"
 julia = "1.10"
 
 [extras]
+BifurcationKit = "0f109fa4-8a5d-4b75-95aa-f515264e7665"
+REPL = "3fa0cd96-eef1-5676-8a61-b3b8758bbffb"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Test"]
+test = ["BifurcationKit", "REPL", "Test"]

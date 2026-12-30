@@ -54,7 +54,7 @@ function _pc_workload()
     out = Dict{String,Any}()
     constant_names = ["birth_rate", "death_rate"]
     stats = collect(STATISTICS)
-    IN_WORKLOAD[] = ccall(:jl_generating_output, Cint, ()) == 1
+    WORKLOAD_MODULE[] = ccall(:jl_generating_output, Cint, ()) == 1 ? (@__MODULE__) : nothing
     try
         # Arguments as R passes them: numbers as Float64, a vector of length 1 as a
         # number, an integer vector as Vector{Int}, NULL as nothing
@@ -78,7 +78,7 @@ function _pc_workload()
             "mean", 0.5)
         out["ensemble, stocks only"] = (warnings = warnings, file = read(path))
     finally
-        IN_WORKLOAD[] = false
+        WORKLOAD_MODULE[] = nothing
         rm(path; force = true)
         empty!(MODELS)
     end

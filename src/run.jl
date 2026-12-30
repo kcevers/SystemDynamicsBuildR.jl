@@ -182,9 +182,9 @@ const MODELS = Dict{String,ModelCode}()
 const MAX_MODELS = 50
 const MAX_SETUPS = 200
 
-# Set while this package's precompilation workload runs: code evaluated into a new
-# module could not be saved, so the workload's model goes into this package
-const IN_WORKLOAD = Ref(false)
+# Set while a precompilation workload runs, here or in an extension: code evaluated into
+# a new module could not be saved, so the workload's model goes into this module
+const WORKLOAD_MODULE = Ref{Union{Nothing,Module}}(nothing)
 
 """
     model_module()
@@ -194,7 +194,7 @@ package's functions and name the modules it uses (e.g. `Distributions.Normal`),
 which are bound here as in the Julia session sdbuildR starts.
 """
 function model_module()
-    IN_WORKLOAD[] && return @__MODULE__
+    WORKLOAD_MODULE[] === nothing || return WORKLOAD_MODULE[]
     mod = Module(:SDModel)
     Core.eval(mod, :(const SystemDynamicsBuildR = $(@__MODULE__)))
     Core.eval(mod, :(using .SystemDynamicsBuildR))
@@ -220,6 +220,23 @@ function setup_function(m::ModelCode, code::String)
     f = Base.include_string(m.mod, code, "setup code")
     length(m.setups) >= MAX_SETUPS && empty!(m.setups)
     return m.setups[code] = f
+end
+
+"""
+    in_newest_world(f, args...)
+
+`f(args...)`, where `f` runs a model. The functions of a model are newer than the
+call from R, so `f` has to run in the newest world. An error is passed on as its
+message alone: JuliaConnectoR prints an error and its stacktrace in the older world,
+and Julia warns when these name a function of the model.
+"""
+function in_newest_world(f, args...)
+    try
+        return Base.invokelatest(f, args...)
+    catch e
+        e isa InterruptException && rethrow()
+        error(Base.invokelatest(sprint, showerror, e))
+    end
 end
 
 # ============================================================================
@@ -517,8 +534,7 @@ function run_simulation(path, code_model, code_setup, values, nstock, keep, cons
     run = prepare_run(String(code_model), String(code_setup), round(Int, nstock), ints(keep),
         String(method), Float64(start), Float64(stop), Float64(dt), String(save_kind),
         floats(save_value))
-    # The model's functions are newer than this call: run them in the newest world
-    return Base.invokelatest(simulate_to_file, String(path), run, floats(values),
+    return in_newest_world(simulate_to_file, String(path), run, floats(values),
         symbols(constant_names), seed_value(seed))::Vector{String}
 end
 
@@ -579,8 +595,7 @@ function run_ensemble(path, code_model, code_setup, values, n_conditions, n, nst
     vals = floats(values)
     ncond = round(Int, n_conditions)
     vals = reshape(vals, length(vals) ÷ ncond, ncond)
-    # The model's functions are newer than this call: run them in the newest world
-    return Base.invokelatest(ensemble_to_file, String(path), run, vals, round(Int, n),
+    return in_newest_world(ensemble_to_file, String(path), run, vals, round(Int, n),
         symbols(constant_names), seed_value(seed), Bool(save_sims), strings(stats),
         floats(quantiles))::Vector{String}
 end

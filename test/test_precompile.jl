@@ -56,6 +56,6 @@ include("common.jl")
 
     @testset "keeps no models" begin
         @test isempty(SD.MODELS)
-        @test !SD.IN_WORKLOAD[]
+        @test SD.WORKLOAD_MODULE[] === nothing
     end
 end

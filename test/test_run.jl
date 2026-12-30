@@ -235,6 +235,17 @@ results(path, nt) = (x = read_blocks(path)[6]; reshape(x, nt, length(x) ÷ nt))
         @test_throws LoadError SD.run_simulation(path, bad, NOISE_SETUP, nothing, 1, nothing,
             nothing, "Euler()", 0.0, 1.0, 0.1, "all", nothing, nothing)
         @test !haskey(SD.MODELS, bad)          # a model that failed is not kept
+        # R gets the message, without a stacktrace that names the model's function
+        fails = replace(DECAY_MODEL, "(outflow, doubled)" => "error(\"too low\")")
+        printed = try
+            SD.run_simulation(path, fails, DECAY_SETUP, [0.5, 100.0], 1, [1, 2], DECAY_NAMES,
+                "Euler()", 0.0, 1.0, 0.1, "all", nothing, nothing)
+        catch e
+            sprint(showerror, e, catch_backtrace())
+        end
+        @test startswith(printed, "too low")
+        @test occursin("run_simulation", printed)
+        @test !occursin("sdbuildR_ode!", printed)
     end
 
     @testset "ensemble: the blocks R reads" begin
