@@ -31,6 +31,14 @@ export r_nan, r_sqrt, r_log, r_log2, r_log10, r_log1p, r_asin, r_acos, r_acosh, 
 export r_gamma, r_lgamma, r_beta, r_lbeta, r_factorial, r_lfactorial, r_isint, r_choose
 export r_na_lookup
 
+"""
+    bifurcations(...)
+
+Bifurcations of a model, for `bifurcations()` in sdbuildR. The method is in
+ext/BifurcationsExt.jl, which Julia loads once BifurcationKit is loaded.
+"""
+function bifurcations end
+
 # Must come last: the workload runs the code above.
 include("precompile.jl")
 

@@ -8,4 +8,5 @@ using SystemDynamicsBuildR
     include("test_run.jl")
     include("test_dependencies.jl")
     include("test_precompile.jl")
+    include("test_bifurcations.jl")
 end;
