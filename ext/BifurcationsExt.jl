@@ -207,6 +207,16 @@ function analyse(m::Model, starts, second, cycles, dir, log)
     return length(branches)
 end
 
+# Is cycle `b` of a curve stable? The model returns to it if the exponents are negative.
+# The exponent along the cycle itself is always zero, so leave out the one closest to
+# zero. (BifurcationKit's own answer counts exponents just above zero as stable, and so
+# also the unstable cycles close to a Hopf.)
+function stable_cycle(curve, b)
+    exponents = only(e for e in curve.eig if e.step == b.step).eigenvals
+    along = argmin(abs.(exponents))
+    return all(real(x) < 0 for (i, x) in enumerate(exponents) if i != along)
+end
+
 # The cycles that start at a Hopf bifurcation, until they leave the range
 function follow_cycles(io, k, br, i, m, d)
     problem = Collocation(30, 4; jacobian = BK.DenseAnalyticalInplace(), meshadapt = true, K = 100)
@@ -232,7 +242,7 @@ function follow_cycles(io, k, br, i, m, d)
         record_from_solution = record, finalise_solution = keep_on)
     for b in curve.branch
         size(b) > 1e-5 || continue
-        row(io, k, b.param, b.stable, b.period / m.speed, [getproperty(b, Symbol("low", j)) for j in 1:d]..., [getproperty(b, Symbol("high", j)) for j in 1:d]...)
+        row(io, k, b.param, stable_cycle(curve, b), b.period / m.speed, [getproperty(b, Symbol("low", j)) for j in 1:d]..., [getproperty(b, Symbol("high", j)) for j in 1:d]...)
     end
 end
 
